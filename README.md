@@ -71,8 +71,8 @@ parse_result = Rika.parse('https://github.com/keithrbennett/rika')
 The Rika module also has the following methods:
 
 ```ruby
-Rika.language("magnifique") # => "fr"
-Rika.tika_version           # => "2.9.0"
+Rika.language("magnifique") # => "fr" (ISO 639-1 code where one exists, else ISO 639-3)
+Rika.tika_version           # => "4.3.0"
 ```
 
 ## Command Line Executable Usage
@@ -290,16 +290,25 @@ rexe -in -oJ -mb 'downcase \
 
 * Install [JRuby](https://www.jruby.org) if you don't already have it. Ruby version managers such as
 [rvm](https://rvm.io/) and [rbenv](https://github.com/rbenv) can simplify this process.
-* Download the [Apache Tika](http://tika.apache.org/) jar file from
-  http://tika.apache.org/download.html (look for the "tika-app" jar file).
-  Put it in a place that makes sense for your system, such as `/usr/local/lib`.
-* Configure the `TIKA_JAR_FILESPEC` environment variable to point to the Tika jar file.
-  For example, if you are using tika-app-2.9.0.jar, and put the jar file in `/opt/jars',
-  then the setting of the environment variable should look like this:
+* Download Apache Tika from http://tika.apache.org/download.html and put it in a place that makes sense for
+  your system, such as `/opt/tika`. Rika supports Tika 4.x (recommended) as well as 3.x and 2.x.
+  * **Tika 4.x:** download the "tika-app" **zip** file (e.g. `tika-app-4.3.0.zip`). Starting with 4.x, the
+    tika-app jar is no longer self contained; it needs the many jar files in the zip's `lib/` directory.
+  * **Tika 2.x/3.x:** download the "tika-app" **jar** file (e.g. `tika-app-3.3.3.jar`).
+* Configure the `TIKA_FILESPEC` environment variable to point to one of the following:
+  * the Tika 4.x zip file, e.g. `export TIKA_FILESPEC=/opt/tika/tika-app-4.3.0.zip`.
+    The first time Rika runs, it extracts the zip to a cache directory (`$RIKA_CACHE_DIR` if set, otherwise
+    `$XDG_CACHE_HOME/rika`, otherwise `~/.cache/rika`), and loads the jar files from there.
+    When upgrading Tika, older extracted directories in the cache can be deleted manually.
+  * a directory into which the Tika 4.x zip file was unzipped (e.g. via
+    `unzip -d /opt/tika/tika-app-4.3.0 tika-app-4.3.0.zip`, since the zip has no top-level subdirectory),
+    e.g. `export TIKA_FILESPEC=/opt/tika/tika-app-4.3.0`
+  * the `tika-app-*.jar` file inside such a directory (it must not be separated from its `lib/` directory)
+  * the Tika 2.x/3.x jar file, e.g. `export TIKA_FILESPEC=/opt/tika/tika-app-3.3.3.jar`
 
-  ```bash
-  export TIKA_JAR_FILESPEC=/opt/jars/tika-app-2.9.0.jar
-  ```
+  > [!NOTE]
+  > `TIKA_FILESPEC` was formerly named `TIKA_JAR_FILESPEC`. The old name is deprecated but still supported;
+  > it is used only if `TIKA_FILESPEC` is not set.
 
   You can put this in your `.bashrc` or `.zshrc` file to make it persistent.
 
@@ -327,7 +336,7 @@ without any version manager at all, but those configurations have not been teste
 Rika provides only the most common Tika use cases.  You may want to dig deeper than Rika does into the massive amount
 of functionality provided by the Tika library. You can do so by bypassing Rika altogether and using the Tika jar file
 directly in your own JRuby code. In addition. Tika provides its own command line application that can be called as, 
-for example, `java -jar $TIKA_JAR_FILESPEC --help`. This Tika command line application has finer grained control
+for example, `java -jar /path/to/tika-app-x.y.z.jar --help`. This Tika command line application has finer grained control
 over some Tika options, but is missing some conveniences provided by the Rika command line application.
 
 ## Other Tika Resources

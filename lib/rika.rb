@@ -11,6 +11,32 @@ require_relative 'rika/tika_loader'
 module Rika
   PROJECT_URL = 'https://github.com/keithrbennett/rika'
 
+  # Language detector implementations, in order of preference.
+  # CharSoup is included with Tika 4.x+, Optimaize with Tika 2.x and 3.x.
+  LANGUAGE_DETECTOR_CLASS_NAMES = %w[
+    org.apache.tika.langdetect.charsoup.CharSoupLanguageDetector
+    org.apache.tika.langdetect.optimaize.OptimaizeLangDetector
+  ].freeze
+
+  # Deprecated ISO 639-1 codes that java.util.Locale.getISOLanguages still returns alongside
+  # their replacements. Used both to skip them when building the ISO 639-3 reverse map and to
+  # normalize them if passed directly.
+  DEPRECATED_ISO_639_1_CODES = {
+    'iw' => 'he',
+    'in' => 'id',
+    'ji' => 'yi',
+    'mo' => 'ro'
+  }.freeze
+
+  # Individual or withdrawn ISO 639-3 language codes where Java's Locale table does not map
+  # to the desired current ISO 639-1 code (e.g. macrolanguage codes swa, yid, kom, or withdrawn mol).
+  ISO_639_3_MACROLANGUAGE_OVERRIDES = {
+    'swh' => 'sw', # Coastal Swahili -> Swahili
+    'ydd' => 'yi', # Eastern Yiddish -> Yiddish
+    'kpv' => 'kv', # Komi-Zyrian -> Komi
+    'mol' => 'ro'  # Moldavian (withdrawn) -> Romanian
+  }.freeze
+
   # Loads the Tika jar file and imports the needed Java classes.
   # @return [Module] the Rika module, for chaining
   def self.init
@@ -24,7 +50,6 @@ module Rika
     import org.apache.tika.Tika
     import org.apache.tika.detect.DefaultDetector
     import org.apache.tika.io.TikaInputStream
-    import org.apache.tika.langdetect.optimaize.OptimaizeLangDetector
     import org.apache.tika.language.detect.LanguageDetector
     import org.apache.tika.language.detect.LanguageResult
     import org.apache.tika.metadata.Metadata
@@ -54,10 +79,37 @@ module Rika
   end
 
   # @param [String] text text to detect language of
-  # @return [String] language of passed text, as 2-character ISO 639-1 code
+  # @return [String] language of passed text, as a 2-character ISO 639-1 code where one exists,
+  #   otherwise an ISO 639-3 code (or empty string if undetectable)
   def self.language(text)
     init
-    tika_language_detector.detect(text.to_java_string).get_language
+    language_code = tika_language_detector.detect(text.to_java_string).get_language
+    iso_639_1_code(language_code)
+  end
+
+  # Tika 4.x's CharSoup detector returns ISO 639-3 (3-letter) codes, whereas Tika 2.x/3.x's
+  # Optimaize returns ISO 639-1 (2-letter) codes. For consistency, returns the 2-letter code
+  # where one exists, otherwise the code unchanged.
+  #
+  # @param [String] language_code ISO 639-1 or ISO 639-3 language code
+  # @return [String] ISO 639-1 language code if available, else language_code
+  def self.iso_639_1_code(language_code)
+    code = language_code.to_s.split('-', 2).first.to_s
+    return DEPRECATED_ISO_639_1_CODES.fetch(code, code) unless code.length == 3
+
+    @language_code_map ||= build_iso_639_3_to_1_map
+    @language_code_map.fetch(code, code)
+  end
+
+  private_class_method def self.build_iso_639_3_to_1_map
+    map = java.util.Locale.getISOLanguages.each_with_object({}) do |code2, acc|
+      next if DEPRECATED_ISO_639_1_CODES.key?(code2)
+
+      acc[java.util.Locale.new(code2).getISO3Language] = code2
+    rescue java.util.MissingResourceException
+      next
+    end
+    map.merge(ISO_639_3_MACROLANGUAGE_OVERRIDES)
   end
 
   # @param [String] data_source file path or HTTP URL
@@ -103,7 +155,19 @@ module Rika
   # @return [Detector] Tika detector
   def self.tika_language_detector
     init
-    @tika_language_detector ||= OptimaizeLangDetector.new.loadModels
+    @tika_language_detector ||= language_detector_class.new.loadModels
+  end
+
+  # @return [Class] the first available Tika language detector class in LANGUAGE_DETECTOR_CLASS_NAMES
+  # @raise [NameError] if none are available
+  def self.language_detector_class
+    init
+    LANGUAGE_DETECTOR_CLASS_NAMES.each do |class_name|
+      return JavaUtilities.get_proxy_class(class_name)
+    rescue NameError
+      next
+    end
+    raise NameError, "No Tika language detector found; tried: #{LANGUAGE_DETECTOR_CLASS_NAMES.join(', ')}"
   end
 
   # Raise an error if not running under JRuby.

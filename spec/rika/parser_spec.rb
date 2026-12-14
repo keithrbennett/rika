@@ -212,8 +212,10 @@ describe Rika::Parser do
     end
 
     it 'returns metadata from an image' do
-      expect(image_parse_result.metadata['Image Height']).to eq('72 pixels')
-      expect(image_parse_result.metadata['Image Width']).to  eq('72 pixels')
+      # Tika 4.x prefixes these keys with 'img:'.
+      metadata = image_parse_result.metadata
+      expect(metadata['Image Height'] || metadata['img:Image Height']).to eq('72 pixels')
+      expect(metadata['Image Width']  || metadata['img:Image Width']).to  eq('72 pixels')
     end
   end
 

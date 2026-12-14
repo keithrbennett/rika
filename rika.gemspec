@@ -29,9 +29,11 @@ Gem::Specification.new do |gem|
   gem.post_install_message = <<~MESSAGE
 
     Using the rika gem requires that you:
-      1) download the Apache Tika tika-app jar file from https://tika.apache.org/download.html
+      1) download Apache Tika from https://tika.apache.org/download.html
+         (for Tika 4.x, the tika-app zip file; for Tika 2.x/3.x, the tika-app jar file)
       2) place it somewhere accessible to the running application
-      3) specify its location in the TIKA_JAR_FILESPEC environment variable
+      3) specify its location in the TIKA_FILESPEC environment variable
+         (the legacy TIKA_JAR_FILESPEC variable is also supported)
 
   MESSAGE
 end
