@@ -1,6 +1,7 @@
 _yardoc
 .bundle
 .config
+.cursor/
 .DS_Store
 .idea/
 .ruby-version
@@ -8,6 +9,7 @@ _yardoc
 .yardoc
 *.gem
 *.rbc
+agent-council-reports/
 coverage
 coverage/
 doc/
@@ -24,3 +26,4 @@ target/
 test/tmp
 test/version_tmp
 tmp
+untracked/
