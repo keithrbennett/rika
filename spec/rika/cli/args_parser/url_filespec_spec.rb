@@ -5,13 +5,7 @@ require 'rika/cli/args_parser'
 require 'tempfile'
 
 describe 'ArgsParser URL and Filespec Detection' do
-  # Temporarily capture and suppress stdout to prevent debug output during tests
-  around do |example|
-    original_stdout = $stdout
-    $stdout = StringIO.new
-    example.run
-    $stdout = original_stdout
-  end
+  around { |example| suppress_output { example.run } }
 
   describe '#process_args_for_targets' do
     # Create a test instance that exposes the private method

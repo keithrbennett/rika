@@ -4,13 +4,7 @@ require 'spec_helper'
 require 'rika/cli/args_parser'
 
 describe 'ArgsParser Boolean Options' do
-  # Temporarily capture and suppress stdout to prevent debug output during tests
-  around do |example|
-    original_stdout = $stdout
-    $stdout = StringIO.new
-    example.run
-    $stdout = original_stdout
-  end
+  around { |example| suppress_output { example.run } }
 
   # Define all boolean options with their default values and flag letter
   BOOLEAN_OPTIONS = [

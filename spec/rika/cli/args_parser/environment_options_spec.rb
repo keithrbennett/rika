@@ -4,13 +4,7 @@ require 'spec_helper'
 require 'rika/cli/args_parser'
 
 describe 'ArgsParser Environment Variable Handling' do
-  # Temporarily capture and suppress stdout to prevent debug output during tests
-  around do |example|
-    original_stdout = $stdout
-    $stdout = StringIO.new
-    example.run
-    $stdout = original_stdout
-  end
+  around { |example| suppress_output { example.run } }
 
   # Save and restore the original environment variables
   around do |example|
