@@ -3,9 +3,10 @@
 require 'spec_helper'
 require 'rika/parser'
 require 'rika/parse_result'
-require 'webrick'
 
 describe Rika::Parser do
+  include WebrickHelper
+
   port = 50515
 
   let(:text_parse_result)    { Rika.parse(fixture_path('document.txt')) }
@@ -23,24 +24,8 @@ describe Rika::Parser do
   # returns a lambda that, when passed an action, will wrap it in an HTTP server
   let(:server_runner) do
     ->(action) do
-      server = nil
-      server_thread = Thread.new do
-        server = WEBrick::HTTPServer.new(
-          Port:         port,
-          DocumentRoot: fixtures_dir,
-          AccessLog:    [],
-          Logger:       WEBrick::Log.new('/dev/null')
-        )
-        server.start
-      end
-
-      # Wait for server to become ready on its new thread
-      sleep 0.01 while server.nil?
-      begin
+      with_webrick_server(port: port, document_root: fixtures_dir) do
         action.call
-      ensure
-        server.shutdown
-        server_thread.exit
       end
     end
   end

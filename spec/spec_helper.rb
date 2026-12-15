@@ -4,6 +4,7 @@ require 'simplecov'
 SimpleCov.start { add_filter '/spec/' }
 
 require 'rika'
+require_relative 'support/webrick_helper'
 
 def fixture_path(*paths)
   File.expand_path(File.join(File.dirname(__FILE__), 'fixtures', *paths))

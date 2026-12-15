@@ -2,11 +2,11 @@
 
 require 'spec_helper'
 require 'rika'
-require 'webrick'
 require 'net/http'
-require 'stringio'
 
 describe 'Web URL Processing', type: :integration do
+  include WebrickHelper
+
   # Set up a simple HTTP server for testing
   let(:port) { 50515 }
   let(:fixtures_dir) { File.expand_path(File.join(File.dirname(__FILE__), '../fixtures')) }
@@ -21,45 +21,27 @@ describe 'Web URL Processing', type: :integration do
   
   # Create a server runner helper that starts a WEBrick server for tests
   def with_server(&block)
-    server = nil
-    server_thread = Thread.new do
-      server = WEBrick::HTTPServer.new(
-        Port: port,
-        DocumentRoot: fixtures_dir,
-        AccessLog: [],
-        Logger: WEBrick::Log.new('/dev/null')
-      )
-      
+    setup = ->(server) do
       # Add a redirect handler
       server.mount_proc('/redirect') do |req, res|
         res.status = 302
         res['Location'] = "#{url_base}/document.txt"
       end
-      
+
       # Add a server error handler
       server.mount_proc('/server_error') do |req, res|
         res.status = 500
         res.body = 'Internal Server Error'
       end
-      
+
       # Add a handler for 404 errors
       server.mount_proc('/not_found.txt') do |req, res|
         res.status = 404
         res.body = 'Not Found'
       end
-      
-      server.start
     end
-    
-    # Wait for server to become ready
-    sleep 0.1 while server.nil?
-    
-    begin
-      yield
-    ensure
-      server.shutdown
-      server_thread.join(5)  # Give it 5 seconds to shut down
-    end
+
+    with_webrick_server(port: port, document_root: fixtures_dir, before_start: setup, &block)
   end
   
   context 'with valid URLs' do
