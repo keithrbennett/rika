@@ -105,9 +105,9 @@ describe 'Web URL Processing', type: :integration do
         result = Rika.parse(large_url)
         
         aggregate_failures do
-          # Check that content was extracted
+          # Check that content was extracted and exceeds Tika's 100,000-char default limit
           expect(result.content).not_to be_empty
-          expect(result.content.length).to be > 1000  # Should be a large amount of content
+          expect(result.content.length).to be > 100_000
           expect(result.metadata).to include('Content-Type')
         end
       end
