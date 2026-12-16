@@ -1,0 +1,19 @@
+#!/usr/bin/env jruby
+# frozen_string_literal: true
+
+# Checks that main is ready to release and builds the gem. See RELEASING.md.
+
+require 'optparse'
+require_relative '../scripts/release/pre_release_check'
+
+parser = OptionParser.new do |opts|
+  opts.banner = 'Usage: bin/pre-release-check'
+end
+begin
+  parser.parse!
+rescue OptionParser::ParseError => e
+  abort "#{e.message}\n#{parser}"
+end
+abort parser.to_s unless ARGV.empty?
+
+Rika::Release::PreReleaseCheck.new.call

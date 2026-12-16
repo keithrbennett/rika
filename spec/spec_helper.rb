@@ -13,6 +13,11 @@ end
 
 # See http://rubydoc.info/gems/rspec-core/RSpec/Core/Configuration
 RSpec.configure do |config|
+  # Examples tagged :packaging build the gem and install it. They check the packaging rather than
+  # the code, so they run only with PACKAGING=1. To rerun failed ones with --only-failures, set it
+  # too; otherwise they are left out, and the run passes.
+  config.filter_run_excluding :packaging unless ENV['PACKAGING'] == '1'
+
   # Enable the line below if you want ", focus: true" after a test declaration to
   # denote the only tests that will be run:
   # config.filter_run :focus
