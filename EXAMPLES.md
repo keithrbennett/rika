@@ -139,29 +139,34 @@ rika -s- -t- -f j document.pdf | jq '."a-metadata-key"'
 rika -s- -m- "**/*.pdf" | grep -i "important term"
 
 # View output in pager. Also, this can be better than grep for searching a term
-rika *pdf | $PAGER
-rika *pdf | less
+rika "*pdf" | $PAGER
+rika "*pdf" | less
 
 # For long jobs, send to stdout to monitor progress and output, but also save to a file
-rika **/*.pdf | tee 'yyyy-mm-dd-pdf-parsed-output.txt'
+rika "**/*.pdf" | tee 'yyyy-mm-dd-pdf-parsed-output.txt'
 
 # Include any stderr output using 2>&1
-rika **/*.pdf 2>&1 | tee 'yyyy-mm-dd-pdf-parsed-output.txt'
+rika "**/*.pdf" 2>&1 | tee 'yyyy-mm-dd-pdf-parsed-output.txt'
 
 # Use a diff tool to compare periodic outputs of rika parses for changing data sets
 diff yesterday-parsed-text.txt today-parsed-text.txt
 
 # Use git to track parsed text - send rika output to the same file periodically and commit it to git
-rika **/* > parsed-output.txt && git add parsed-output.txt && git commit -m "Parse of $(date)" && git push origin main 
+rika "**/*.pdf" > parsed-output.txt && git add parsed-output.txt && git commit -m "Parse of $(date)" && git push origin main
 
 # Time a run
-time rika **/*pdf
+time rika "**/*pdf"
 ```
 
 ### Environment Variables
 
 ```bash
-# Set default options
+# Point Rika to your Apache Tika distribution (see README.md#installation for details)
+export TIKA_FILESPEC=/opt/tika/tika-app-4.3.0.zip
+# Optional: override where Rika caches an extracted Tika 4.x zip
+# export RIKA_CACHE_DIR="$HOME/.cache/rika"
+
+# Set default CLI options
 export RIKA_OPTIONS="-f j -t- -s-"  # JSON format, metadata only
 
 # Use the options (will use defaults from environment)
@@ -202,17 +207,17 @@ rika -t document.pdf  # Override to include text
 require 'rika'
 
 # Process a single file
-doc = Rika.parse_file('document.pdf')
+doc = Rika.parse('document.pdf')
 puts doc.metadata
 puts doc.text
 
 # Process multiple files
 Dir.glob('**/*.pdf').each do |file|
-  doc = Rika.parse_file(file)
+  doc = Rika.parse(file)
   puts doc.metadata
 end
 
 # Process a URL
-doc = Rika.parse_url('https://example.com/document.pdf')
+doc = Rika.parse('https://example.com/document.pdf')
 puts doc.metadata
 ```

@@ -1,8 +1,8 @@
 # Rika
 
 [Rika](https://github.com/keithrbennett/rika) is a [JRuby](https://www.jruby.org) wrapper for
-the [Apache Tika](http://tika.apache.org/) Java library, which extracts text and metadata from files and resources
-of [many different formats](https://tika.apache.org/3.1.0/formats.html).
+the [Apache Tika](https://tika.apache.org/) Java library, which extracts text and metadata from files and resources
+of [many different formats](https://tika.apache.org/docs/4.3.x/formats.html).
 
 Unlike most other tools that access Apache Tika, Rika does so without any networking calls. Instead, Rika and Tika
 run in the same process, i.e. the same Java Virtual Machine (JVM).
@@ -17,7 +17,7 @@ and then open the `doc/index.html` file in a browser.
 ### Requirements
 
 * This gem only works with [JRuby](https://www.jruby.org).
-* The [Apache Tika](http://tika.apache.org/) jar file must be installed on your system.
+* The [Apache Tika](https://tika.apache.org/) distribution (zip file or jar) must be installed on your system.
   See the [Installation](#installation) section below for more information.
 
 Rika currently supports some basic and commonly used functions of Tika.
@@ -72,7 +72,7 @@ The Rika module also has the following methods:
 
 ```ruby
 Rika.language("magnifique") # => "fr" (ISO 639-1 code where one exists, else ISO 639-3)
-Rika.tika_version           # => "4.3.0"
+Rika.tika_version           # => e.g. "4.3.0" (depends on your installed Tika version)
 ```
 
 ## Command Line Executable Usage
@@ -90,7 +90,7 @@ rika x.pdf https://www.google.com
 Here is the help text:
 
 ```
-Rika v2.2.0 (Tika v3.1.0) - https://github.com/keithrbennett/rika
+Rika vx.y.z (Tika vx.y.z) - https://github.com/keithrbennett/rika
 
 Usage: rika [options] <file or url> [...file or url...]
 Output formats are: [a]wesome_print, [t]o_s, [i]nspect, [j]son), [J] for pretty json, and [y]aml.
@@ -99,10 +99,10 @@ Values for the text, metadata, and as_array boolean options may be specified as 
   Enable:  +, true,  yes, [empty]
   Disable: -, false, no, [long form option with no- prefix, e.g. --no-metadata]
 
-IMPORTANT: Always quote wildcard patterns when files might contain special characters:
-           - Double quotes: "*.pdf" (allows variable expansion)
-           - Single quotes: '*.pdf' (prevents all shell interpretation)
-           Use -n/--dry-run to preview command execution and check for issues.
+⚠️ IMPORTANT: Always quote wildcard patterns when files might contain special characters!
+  - Double quotes: "*.pdf" (allows variable expansion)
+  - Single quotes: '*.pdf' (prevents all shell interpretation)
+  Use -n/--dry-run to preview command execution and check for issues.
 
     -f, --format FORMAT              Output format (default: at)
     -m, --[no-]metadata [FLAG]       Output metadata (default: true)
@@ -113,7 +113,7 @@ IMPORTANT: Always quote wildcard patterns when files might contain special chara
     -n, --[no-]dry-run [FLAG]        Show what would be done without executing (default: false)
     -v, --version                    Output software versions
     -h, --help                       Output help
-```    
+```
 
 ### Outputting Only Metadata or Only Parsed Text
 
@@ -230,7 +230,7 @@ a Java Virtual Machine.
 If the `-a` (`--as-array`) option is specified, then the output will be an array of such hashes, one for each file.
 This enables the output to be used as a data source for programs that can process an array of hashes, e.g. for analysis.
 
-For example, here is an example of how to use Rika and [rexe](https://github.com/keithrbennett/rexe]) to get a tally 
+For example, here is an example of how to use Rika and [rexe](https://github.com/keithrbennett/rexe) to get a tally
 of content types for a set of documents, sorted by content type:
 
 ```bash
@@ -290,7 +290,7 @@ rexe -in -oJ -mb 'downcase \
 
 * Install [JRuby](https://www.jruby.org) if you don't already have it. Ruby version managers such as
 [rvm](https://rvm.io/) and [rbenv](https://github.com/rbenv) can simplify this process.
-* Download Apache Tika from http://tika.apache.org/download.html and put it in a place that makes sense for
+* Download Apache Tika from https://tika.apache.org/download.html and put it in a place that makes sense for
   your system, such as `/opt/tika`. Rika supports Tika 4.x (recommended) as well as 3.x and 2.x.
   * **Tika 4.x:** download the "tika-app" **zip** file (e.g. `tika-app-4.3.0.zip`). Starting with 4.x, the
     tika-app jar is no longer self contained; it needs the many jar files in the zip's `lib/` directory.
@@ -335,7 +335,7 @@ without any version manager at all, but those configurations have not been teste
 
 Rika provides only the most common Tika use cases.  You may want to dig deeper than Rika does into the massive amount
 of functionality provided by the Tika library. You can do so by bypassing Rika altogether and using the Tika jar file
-directly in your own JRuby code. In addition. Tika provides its own command line application that can be called as, 
+directly in your own JRuby code. In addition, Tika provides its own command line application that can be called as,
 for example, `java -jar /path/to/tika-app-x.y.z.jar --help`. This Tika command line application has finer grained control
 over some Tika options, but is missing some conveniences provided by the Rika command line application.
 
@@ -344,7 +344,7 @@ over some Tika options, but is missing some conveniences provided by the Rika co
 * The Apache Tika wiki is at https://cwiki.apache.org/confluence/display/tika.
 
 * Tika also provides another jar file containing a RESTful server that you can run on the command line.
-  You can download this server jar from http://tika.apache.org/download.html (look for the "tika-server-standard" jar
+  You can download this server jar from https://tika.apache.org/download.html (look for the "tika-server-standard" jar
   file).
   See the "Running the Tika Server as a Jar file" section of https://cwiki.apache.org/confluence/display/TIKA/TikaServer
   for more information.

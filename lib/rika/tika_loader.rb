@@ -121,11 +121,15 @@ module Rika
       class_path_jars = manifest_class_path(app_jar).map { |entry| File.expand_path(entry, jar_dir) }
       missing = class_path_jars.reject { |jar| File.file?(jar) }
       unless missing.empty?
+        detail = if missing.size == class_path_jars.size
+          'Tika 4.x+ tika-app jars are not self-contained and require the companion jars ' \
+            "referenced by the manifest (e.g. '#{missing.first}' is missing)."
+        else
+          "Missing required jar file(s) referenced by the manifest (e.g. '#{missing.first}')."
+        end
         raise TikaLoadError, <<~MESSAGE.chomp
-          #{missing.size} of the #{class_path_jars.size} jar files required by '#{app_jar}' are missing \
-          (e.g. '#{missing.first}').
-          Tika 4.x+ tika-app jars require the lib/ directory distributed alongside them.
-          Set #{ENV_VAR_NAME} to the Tika distribution zip file, or to the directory into which it was unzipped.
+          #{detail}
+          Set #{ENV_VAR_NAME} to the Tika distribution zip file or its unzipped directory.
         MESSAGE
       end
 

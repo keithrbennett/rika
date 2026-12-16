@@ -1,17 +1,26 @@
 ## Release Notes
 
-### Unreleased
+### v2.3.0 (Unreleased)
 
-* Added support for Apache Tika 4.x, whose tika-app jar is no longer self contained.
-  The Tika location may now be the Tika 4.x distribution zip file (extracted once to a cache directory,
-  configurable with `RIKA_CACHE_DIR`), an unzipped distribution directory, or the tika-app jar within it.
+* Added support for Apache Tika 4.x, whose `tika-app` jar is no longer self-contained.
+  The Tika location may now be the Tika 4.x distribution zip file (extracted once to a cache directory:
+  `$RIKA_CACHE_DIR`, falling back to `$XDG_CACHE_HOME/rika` or `~/.cache/rika`), an unzipped distribution
+  directory, or the `tika-app` jar within it (alongside its `lib/` directory).
   Tika 2.x/3.x fat jars continue to work.
 * The Tika location is now specified with the `TIKA_FILESPEC` environment variable. The former
-  `TIKA_JAR_FILESPEC` is deprecated but still supported, and is used only if `TIKA_FILESPEC` is not set.
+  `TIKA_JAR_FILESPEC` is deprecated but still supported, and is used only if `TIKA_FILESPEC` is unset or blank.
+  If both are set to different values, Rika warns on stderr and uses `TIKA_FILESPEC`.
+* Improved `TikaLoadError` diagnostics for missing files, missing/multiple `tika-app` jars in a directory,
+  a standalone Tika 4.x jar separated from its `lib/` directory, and invalid or unsafe zip archives.
 * Language detection uses Tika 4.x's CharSoup detector when available, falling back to Optimaize (Tika 2.x/3.x).
-  Language codes are normalized to ISO 639-1 (2-letter) codes where possible.
-* Note for Tika 4.x users: Tika 4.x prefixes image metadata keys with `img:` (for example, `img:Image Height` and
-  `img:Image Width` instead of `Image Height` and `Image Width`).
+  Language codes are normalized to ISO 639-1 (2-letter) codes where possible (stripping region subtags and
+  mapping deprecated codes such as `iw`→`he` and `in`→`id`), falling back to ISO 639-3 (3-letter) codes when
+  no 2-letter code exists.
+* Note for Tika 4.x users (changed in upstream Tika 4.x): Tika 4.x prefixes image metadata keys with
+  `img:` (for example, `img:Image Height` and `img:Image Width` instead of `Image Height` and `Image Width`).
+  If your code supports both Tika 3.x and 4.x, check both keys (e.g., `metadata['img:Image Width'] || metadata['Image Width']`).
+* Added `EXAMPLES.md` and restricted the gem package to library, executable, and documentation files (excluding
+  specs and development tooling).
 
 ### v2.2.0
 

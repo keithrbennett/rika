@@ -76,9 +76,21 @@ describe Rika::TikaLoader do
       expect(jars_for(tmp_dir)).to eq(%w[tika-app-9.9.9.jar a.jar b.jar])
     end
 
-    it 'raises a helpful TikaLoadError when the manifest Class-Path jars are missing' do
-      app_jar = create_jar(File.join(tmp_dir, 'tika-app-9.9.9.jar'), class_path: 'lib/a.jar')
-      expect { jars_for(app_jar) }.to raise_error(Rika::TikaLoadError, %r{1 of the 1 jar files.*lib/ directory}m)
+    it 'raises a helpful TikaLoadError when all manifest Class-Path jars are missing' do
+      app_jar = create_jar(File.join(tmp_dir, 'tika-app-9.9.9.jar'), class_path: 'lib/a.jar lib/b.jar')
+      expect { jars_for(app_jar) }.to raise_error(
+        Rika::TikaLoadError,
+        %r{not self-contained.*a\.jar' is missing\)\.\nSet TIKA_FILESPEC to the Tika distribution zip file}m
+      )
+    end
+
+    it 'raises a helpful TikaLoadError when some manifest Class-Path jars are missing' do
+      create_jar(File.join(tmp_dir, 'lib', 'a.jar'))
+      app_jar = create_jar(File.join(tmp_dir, 'tika-app-9.9.9.jar'), class_path: 'lib/a.jar lib/b.jar')
+      expect { jars_for(app_jar) }.to raise_error(
+        Rika::TikaLoadError,
+        %r{Missing required jar file\(s\) referenced by the manifest.*b\.jar'\)\.\nSet TIKA_FILESPEC}m
+      )
     end
 
     it 'raises a TikaLoadError when a directory contains no tika-app jar' do
