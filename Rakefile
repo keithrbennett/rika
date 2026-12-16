@@ -7,6 +7,7 @@ require 'rspec/core/rake_task'
 require_relative 'scripts/release/pre_release_check'
 require_relative 'scripts/release/release_bump'
 require_relative 'scripts/release/release_smoke_test'
+require_relative 'scripts/release/release_start_next'
 
 gem_helper = Bundler::GemHelper.new(__dir__)
 
@@ -50,5 +51,10 @@ namespace :release do
   desc 'Install the built release gem into a temporary gem directory and run its executable and API'
   task :smoke_test, [:gem_file] do |_task, args|
     Rika::Release::ReleaseSmokeTest.new(args[:gem_file]).call
+  end
+
+  desc 'Bump VERSION to the next patch .pre and add an (Unreleased) heading to RELEASE_NOTES.md'
+  task :start_next do
+    Rika::Release::ReleaseStartNext.new.call
   end
 end

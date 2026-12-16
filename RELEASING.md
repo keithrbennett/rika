@@ -111,14 +111,22 @@ gem push "pkg/release/rika-$VERSION-java.gem"
 
 ## 7. Start the next version
 
-With the first change after the release, add a heading for the next version at
-the top of `RELEASE_NOTES.md`:
+Right after publishing a final (non-prerelease) version, bump `VERSION` to the
+next patch prerelease (for example, `2.3.0` → `2.3.1.pre`) and add an
+`(Unreleased)` heading to `RELEASE_NOTES.md`, so local development builds are
+distinct from the released gem:
 
-```markdown
-### v2.4.0 (Unreleased)
+```bash
+bundle exec rake release:start_next
+git --no-pager diff
+git add -u
+git commit -m "Start development on 2.3.1.pre"
+git push origin main
 ```
 
-(or `### Unreleased` if the next version number is not yet decided).
+If the next release turns out to be a minor (or major) version instead of a
+patch, simply change the `(Unreleased)` heading in `RELEASE_NOTES.md` before
+running `release:bump`.
 
 ## If a Release Is Broken
 

@@ -84,7 +84,14 @@ module Rika
         # Whether the notes have a finalized, dated heading for the version. The
         # version must be a whole token: "### v2.3.0.pre.1" is not a heading for 2.3.0.
         def release_heading?(notes, version)
-          !find_heading_index(mask_code_and_comments(notes).lines, release_heading_pattern(version)).nil?
+          !release_heading_index(notes, version).nil?
+        end
+
+        # The character index of the finalized, dated heading for the version, or nil if absent.
+        def release_heading_index(notes, version)
+          lines = mask_code_and_comments(notes).lines
+          line_index = find_heading_index(lines, release_heading_pattern(version))
+          lines.take(line_index).sum(&:length) if line_index
         end
 
         def release_section_content?(notes, version)

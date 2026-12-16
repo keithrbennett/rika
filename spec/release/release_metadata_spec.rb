@@ -59,6 +59,19 @@ RSpec.describe Rika::Release::ReleaseMetadata do
     end
   end
 
+  describe '.release_heading_index' do
+    it 'returns the character offset of the finalized heading, skipping invalid dates and comments' do
+      prefix = "# Release Notes — Café\n\n<!--\n### v2.3.0 (2026-12-16)\n-->\n\n### v2.3.0 (2026-99-99)\n\n"
+      notes = "#{prefix}### v2.3.0 (2026-12-16)\n\n* Change\n"
+      expect(described_class.release_heading_index(notes, '2.3.0')).to eq(prefix.length)
+    end
+
+    it 'returns nil when no valid finalized heading exists' do
+      expect(described_class.release_heading_index("### v2.3.0 (2026-02-30)\n", '2.3.0')).to be_nil
+      expect(described_class.release_heading_index("### v2.3.0 (Unreleased)\n", '2.3.0')).to be_nil
+    end
+  end
+
   describe '.release_section_content?' do
     {
       ''                              => false,

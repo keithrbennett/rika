@@ -6,7 +6,7 @@ advisory, and covers what needs judgment; `bin/pre-release-check` does the
 mechanical checks.
 
 Do not edit files, change git state, build the gem, or run `release:bump`,
-`release:check`, or `bin/pre-release-check`.
+`release:start_next`, `release:check`, or `bin/pre-release-check`.
 
 ## Steps
 

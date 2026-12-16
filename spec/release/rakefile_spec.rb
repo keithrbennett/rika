@@ -16,7 +16,7 @@ RSpec.describe 'Rakefile' do
 
   it 'defines the release tasks' do
     expect(tasks).to include('build', 'install', 'spec', 'rubocop', 'test',
-      'release:bump', 'release:check', 'release:smoke_test')
+      'release:bump', 'release:check', 'release:smoke_test', 'release:start_next')
   end
 
   it "does not define Bundler's release task, which publishes without the checks" do
@@ -46,6 +46,15 @@ RSpec.describe 'Rakefile' do
       runner = instance_double(Rika::Release::ReleaseSmokeTest, call: nil)
       allow(Rika::Release::ReleaseSmokeTest).to receive(:new).with('tmp/test.gem').and_return(runner)
       app['release:smoke_test'].invoke('tmp/test.gem')
+      expect(runner).to have_received(:call)
+    end
+  end
+
+  it 'wires release:start_next to ReleaseStartNext' do
+    with_rakefile do |app|
+      runner = instance_double(Rika::Release::ReleaseStartNext, call: nil)
+      allow(Rika::Release::ReleaseStartNext).to receive(:new).with(no_args).and_return(runner)
+      app['release:start_next'].invoke
       expect(runner).to have_received(:call)
     end
   end
