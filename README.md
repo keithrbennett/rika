@@ -7,7 +7,7 @@ of [many different formats](https://tika.apache.org/docs/4.3.x/formats.html).
 Unlike most other tools that access Apache Tika, Rika does so without any networking calls. Instead, Rika and Tika
 run in the same process, i.e. the same Java Virtual Machine (JVM).
 
-Rika can be used [as a library in your Ruby code](#usage-in-your-ruby-code) or [on the command line](#command-line-executable-usage) using the provided `rika` executable.
+Rika can be used [as a library in your Ruby code](#usage-in-your-ruby-code) or [on the command line](#command-line-executable-usage) using the provided `rika` executable. See [EXAMPLES.md](EXAMPLES.md) for additional usage examples.
 
 For class and method level documentation, please use [YARD](https://yardoc.org/).
 You can `gem install yard`, then run `yard doc` from the project root, 
@@ -308,7 +308,8 @@ rexe -in -oJ -mb 'downcase \
 
   > [!NOTE]
   > `TIKA_FILESPEC` was formerly named `TIKA_JAR_FILESPEC`. The old name is deprecated but still supported;
-  > it is used only if `TIKA_FILESPEC` is not set.
+  > it is used only if `TIKA_FILESPEC` is unset or blank. If both are set to different values, Rika warns on
+  > stderr and uses `TIKA_FILESPEC`.
 
   You can put this in your `.bashrc` or `.zshrc` file to make it persistent.
 
