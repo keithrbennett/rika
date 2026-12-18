@@ -308,7 +308,8 @@ rexe -in -oJ -mb 'downcase \
 
   > [!NOTE]
   > `TIKA_FILESPEC` was formerly named `TIKA_JAR_FILESPEC`. The old name is deprecated but still supported;
-  > it is used only if `TIKA_FILESPEC` is not set.
+  > it is used only if `TIKA_FILESPEC` is unset or blank. If both are set to different values, Rika warns on
+  > stderr and uses `TIKA_FILESPEC`.
 
   You can put this in your `.bashrc` or `.zshrc` file to make it persistent.
 

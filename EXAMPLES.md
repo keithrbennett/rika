@@ -139,8 +139,8 @@ rika -s- -t- -f j document.pdf | jq '."a-metadata-key"'
 rika -s- -m- "**/*.pdf" | grep -i "important term"
 
 # View output in pager. Also, this can be better than grep for searching a term
-rika "*pdf" | $PAGER
-rika "*pdf" | less
+rika "*.pdf" | $PAGER
+rika "*.pdf" | less
 
 # For long jobs, send to stdout to monitor progress and output, but also save to a file
 rika "**/*.pdf" | tee 'yyyy-mm-dd-pdf-parsed-output.txt'
@@ -155,7 +155,7 @@ diff yesterday-parsed-text.txt today-parsed-text.txt
 rika "**/*.pdf" > parsed-output.txt && git add parsed-output.txt && git commit -m "Parse of $(date)" && git push origin main
 
 # Time a run
-time rika "**/*pdf"
+time rika "**/*.pdf"
 ```
 
 ### Environment Variables

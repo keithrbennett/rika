@@ -19,8 +19,9 @@
 * Note for Tika 4.x users (changed in upstream Tika 4.x): Tika 4.x prefixes image metadata keys with
   `img:` (for example, `img:Image Height` and `img:Image Width` instead of `Image Height` and `Image Width`).
   If your code supports both Tika 3.x and 4.x, check both keys (e.g., `metadata['img:Image Width'] || metadata['Image Width']`).
-* Added `EXAMPLES.md` and restricted the gem package to library, executable, and documentation files (excluding
-  specs and development tooling).
+* Added `EXAMPLES.md` and restricted the gem package to git-tracked library, executable, and documentation files
+  (excluding specs and development tooling). Building the gem or evaluating `rika.gemspec` now requires a git
+  checkout.
 
 ### v2.2.0
 
