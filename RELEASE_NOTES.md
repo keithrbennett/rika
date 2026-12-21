@@ -2,26 +2,42 @@
 
 ### v2.3.0 (Unreleased)
 
-* Added support for Apache Tika 4.x, whose `tika-app` jar is no longer self-contained.
-  The Tika location may now be the Tika 4.x distribution zip file (extracted once to a cache directory:
-  `$RIKA_CACHE_DIR`, falling back to `$XDG_CACHE_HOME/rika` or `~/.cache/rika`), an unzipped distribution
-  directory, or the `tika-app` jar within it (alongside its `lib/` directory).
-  Tika 2.x/3.x fat jars continue to work.
-* The Tika location is now specified with the `TIKA_FILESPEC` environment variable. The former
-  `TIKA_JAR_FILESPEC` is deprecated but still supported, and is used only if `TIKA_FILESPEC` is unset or blank.
-  If both are set to different values, Rika warns on stderr and uses `TIKA_FILESPEC`.
-* Improved `TikaLoadError` diagnostics for missing files, missing/multiple `tika-app` jars in a directory,
-  a standalone Tika 4.x jar separated from its `lib/` directory, and invalid or unsafe zip archives.
-* Language detection uses Tika 4.x's CharSoup detector when available, falling back to Optimaize (Tika 2.x/3.x).
-  Language codes are normalized to ISO 639-1 (2-letter) codes where possible (stripping region subtags and
-  mapping deprecated codes such as `iw`→`he` and `in`→`id`), falling back to ISO 639-3 (3-letter) codes when
-  no 2-letter code exists.
-* Note for Tika 4.x users (changed in upstream Tika 4.x): Tika 4.x prefixes image metadata keys with
-  `img:` (for example, `img:Image Height` and `img:Image Width` instead of `Image Height` and `Image Width`).
-  If your code supports both Tika 3.x and 4.x, check both keys (e.g., `metadata['img:Image Width'] || metadata['Image Width']`).
-* Added `EXAMPLES.md` and restricted the gem package to git-tracked library, executable, and documentation files
-  (excluding specs and development tooling). Building the gem or evaluating `rika.gemspec` now requires a git
-  checkout.
+#### Apache Tika 4.x
+
+* **Distribution loading and caching:** Added support for Tika 4.x's non-self-contained `tika-app` jar by
+  accepting a Tika 4.x distribution zip file (extracted once to `$RIKA_CACHE_DIR`, falling back to
+  `$XDG_CACHE_HOME/rika` or `~/.cache/rika`), an unzipped distribution directory, or the `tika-app` jar within
+  it alongside its `lib/` directory. Tika 2.x/3.x fat jars continue to work.
+* **Improved `TikaLoadError` diagnostics:** Added clearer error messages for missing files, missing or multiple
+  `tika-app` jars in a directory, a standalone Tika 4.x jar separated from its `lib/` directory, and invalid or
+  unsafe zip archives.
+
+#### Language Detection
+
+* **CharSoup detector:** Added support for Tika 4.x's CharSoup language detector when available, falling back to
+  Optimaize on Tika 2.x/3.x.
+* **ISO 639-1 normalization:** Normalized detected language codes to ISO 639-1 (2-letter) codes where possible,
+  falling back to ISO 639-3 (3-letter) codes when no 2-letter code exists.
+
+#### Documentation & Packaging
+
+* **Usage examples:** Added `EXAMPLES.md` (linked from `README.md`).
+* **Trimmed gem contents:** Restricted the gem package to git-tracked library, executable, and documentation
+  files, excluding specs and development tooling.
+
+#### Upgrade Notes
+
+* **`TIKA_FILESPEC` replaces `TIKA_JAR_FILESPEC`:** The Tika location is now configured with `TIKA_FILESPEC`.
+  `TIKA_JAR_FILESPEC` is deprecated but still supported when `TIKA_FILESPEC` is unset or blank; if both are set
+  to different values, Rika warns on stderr and uses `TIKA_FILESPEC`.
+* **Normalized `Rika.language` return values:** Region subtags are now stripped and deprecated codes (such as
+  `iw`→`he` and `in`→`id`) are remapped across all Tika versions; languages with no ISO 639-1 code return an
+  ISO 639-3 (3-letter) code.
+* **Upstream Tika 4.x `img:` metadata keys:** Tika 4.x prefixes image metadata keys with `img:` (for example,
+  `img:Image Height` and `img:Image Width` instead of `Image Height` and `Image Width`). Code supporting both
+  Tika 3.x and 4.x should check both keys (e.g., `metadata['img:Image Width'] || metadata['Image Width']`).
+* **Git checkout required for packaging:** Building the gem or evaluating `rika.gemspec` now requires a git
+  checkout so the gemspec can list tracked files.
 
 ### v2.2.0
 
@@ -49,18 +65,18 @@
 * Fix parsing of empty files so they do not halt parsing of all files.
 * Update gem dependencies.
 
-#### v2.0.2
+### v2.0.2
 
 * Now prints source name on line with header and footer lines.
 * Improve help text.
 
-#### v2.0.1
+### v2.0.1
 
 * Fix license specification in gemspec, update copyright name and year.
 * Clarify help text.
 
 
-#### v2.0.0
+### v2.0.0
 
 * Add features:
   * command line interface
@@ -86,12 +102,12 @@
 
 
 
-#### v1.11.1
+### v1.11.1
 
 * Add Apache-2.0 license to gemspec.
 
 
-#### v1.11.0
+### v1.11.0
 
 * Replace 2015 Tika jar files w/2020 tika-app-1.24.1.jar.
 * Handover of maintainer status from @ricn to @keithrbennett.
