@@ -1,6 +1,6 @@
 ## Release Notes
 
-### v2.3.0 (Unreleased)
+### v2.3.0 (2026-12-22)
 
 #### Apache Tika 4.x
 
